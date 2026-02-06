@@ -50,6 +50,7 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             position: relative;
             z-index: 10;
+            transition: all 0.3s ease;
         }
         .flow-line {
             position: absolute;
@@ -72,6 +73,8 @@
             }
             /* Wirkungsketten Pfeile beim Drucken sichtbar machen */
             .chain-arrow { color: black !important; }
+            /* Feedback ausblenden beim Drucken */
+            .feedback-msg { display: none !important; }
         }
     </style>
 </head>
@@ -148,7 +151,7 @@
                     
                     <!-- Top: Staat -->
                     <div class="col-start-2 flex justify-center">
-                        <div class="flow-box w-48 border-blue-500 bg-blue-50">
+                        <div class="flow-box w-48 border-blue-500 bg-blue-50" id="box-top">
                             <select id="sector_top" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
                                 <option value="">(Wähle Sektor)</option>
                                 <option value="bank">Banken / Vermögen</option>
@@ -168,7 +171,7 @@
                         </div>
 
                         <!-- Center: Banken -->
-                        <div class="flow-box w-32 border-purple-500 bg-purple-50">
+                        <div class="flow-box w-32 border-purple-500 bg-purple-50" id="box-center">
                              <select id="sector_center" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
                                 <option value="">(Wähle Sektor)</option>
                                 <option value="bank">Banken / Kapitalsammelstellen</option>
@@ -187,7 +190,7 @@
 
                     <!-- Bottom: Ausland -->
                     <div class="col-start-2 flex justify-center">
-                        <div class="flow-box w-48 border-orange-500 bg-orange-50">
+                        <div class="flow-box w-48 border-orange-500 bg-orange-50" id="box-bottom">
                              <select id="sector_bottom" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
                                 <option value="">(Wähle Sektor)</option>
                                 <option value="bank">Banken / Vermögen</option>
@@ -205,6 +208,14 @@
                 <!-- Vertical connections -->
                 <div class="absolute top-20 left-1/2 w-1 h-64 bg-gray-300 transform -translate-x-1/2 z-0"></div>
 
+            </div>
+
+            <!-- Check Button for Diagram -->
+            <div class="mt-4 flex flex-col items-center no-print">
+                <button onclick="checkSectors()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded shadow transition-colors">
+                    <i class="fas fa-check-double mr-2"></i>Zuordnung prüfen
+                </button>
+                <div id="sector-feedback" class="mt-2 feedback-msg min-h-[1.5rem]"></div>
             </div>
 
             <div class="mt-6 bg-yellow-50 p-4 rounded border border-yellow-200">
@@ -227,25 +238,35 @@
             </p>
 
             <!-- Szenario A -->
-            <div class="mb-8 border border-gray-200 rounded p-4">
+            <div class="mb-8 border border-gray-200 rounded p-4 bg-gray-50">
                 <h3 class="font-bold text-lg mb-2 text-indigo-700">Szenario A: Die EZB erhöht die Leitzinsen</h3>
                 <div class="grid gap-2" id="chain-container-a">
                     <!-- Items werden per JS gerendert -->
                 </div>
-                <div class="mt-2 text-right no-print">
+                
+                <div class="mt-4 flex justify-between items-center no-print">
+                    <button onclick="checkChain('a')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-4 rounded shadow text-sm">
+                        <i class="fas fa-list-ol mr-2"></i>Reihenfolge prüfen
+                    </button>
                     <button onclick="resetChain('a')" class="text-xs text-gray-500 hover:text-red-500 underline">Zurücksetzen</button>
                 </div>
+                <div id="feedback-chain-a" class="feedback-msg"></div>
             </div>
 
             <!-- Szenario B -->
-            <div class="border border-gray-200 rounded p-4">
+            <div class="border border-gray-200 rounded p-4 bg-gray-50">
                 <h3 class="font-bold text-lg mb-2 text-indigo-700">Szenario B: Preiserhöhung bei Benzin (Inflation)</h3>
                 <div class="grid gap-2" id="chain-container-b">
                      <!-- Items werden per JS gerendert -->
                 </div>
-                <div class="mt-2 text-right no-print">
+                
+                <div class="mt-4 flex justify-between items-center no-print">
+                    <button onclick="checkChain('b')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-4 rounded shadow text-sm">
+                        <i class="fas fa-list-ol mr-2"></i>Reihenfolge prüfen
+                    </button>
                     <button onclick="resetChain('b')" class="text-xs text-gray-500 hover:text-red-500 underline">Zurücksetzen</button>
                 </div>
+                <div id="feedback-chain-b" class="feedback-msg"></div>
             </div>
 
             <div class="mt-6">
@@ -279,6 +300,7 @@
 
     <script>
         // --- Datenstrukturen für Wirkungsketten ---
+        // Die Reihenfolge im Array ist die KORREKTE Lösung
         const chains = {
             a: [
                 { id: 'a1', text: 'EZB erhöht den Leitzins' },
@@ -314,19 +336,99 @@
             
             items.forEach((item, index) => {
                 const el = document.createElement('div');
-                el.className = 'flex items-center gap-3 bg-indigo-50 p-3 rounded border border-indigo-100 transition-all hover:bg-indigo-100';
+                el.className = 'flex items-center gap-3 bg-white p-3 rounded border border-gray-200 shadow-sm transition-all hover:border-indigo-300';
                 el.innerHTML = `
                     <div class="flex flex-col gap-1 no-print">
                         <button onclick="moveItem('${chainId}', ${index}, -1)" class="text-gray-400 hover:text-indigo-600 ${index === 0 ? 'opacity-0 cursor-default' : ''}"><i class="fas fa-chevron-up"></i></button>
                         <button onclick="moveItem('${chainId}', ${index}, 1)" class="text-gray-400 hover:text-indigo-600 ${index === items.length - 1 ? 'opacity-0 cursor-default' : ''}"><i class="fas fa-chevron-down"></i></button>
                     </div>
-                    <div class="font-bold text-indigo-300 w-8 text-center chain-number">${index + 1}.</div>
+                    <div class="font-bold text-indigo-300 w-8 text-center chain-number select-none">${index + 1}.</div>
                     <div class="flex-grow font-medium">${item.text}</div>
                     <i class="fas fa-arrow-down text-gray-300 ${index === items.length - 1 ? 'hidden' : ''} chain-arrow"></i>
                 `;
                 container.appendChild(el);
             });
+            // Reset feedback when moving items
+            document.getElementById(`feedback-chain-${chainId}`).innerHTML = '';
+            document.getElementById(`feedback-chain-${chainId}`).className = 'feedback-msg';
         }
+
+        // --- Check Functions ---
+
+        function checkSectors() {
+            const topVal = document.getElementById('sector_top').value;
+            const centerVal = document.getElementById('sector_center').value;
+            const bottomVal = document.getElementById('sector_bottom').value;
+
+            const boxTop = document.getElementById('box-top');
+            const boxCenter = document.getElementById('box-center');
+            const boxBottom = document.getElementById('box-bottom');
+            const feedback = document.getElementById('sector-feedback');
+
+            let allCorrect = true;
+
+            // Reset styles
+            [boxTop, boxCenter, boxBottom].forEach(box => {
+                box.style.borderColor = ''; 
+                box.style.backgroundColor = '';
+            });
+
+            // Check Top (Staat)
+            if (topVal === 'state') {
+                boxTop.style.borderColor = '#48bb78'; // green
+                boxTop.style.backgroundColor = '#f0fff4';
+            } else {
+                boxTop.style.borderColor = '#f56565'; // red
+                allCorrect = false;
+            }
+
+            // Check Center (Bank)
+            if (centerVal === 'bank') {
+                boxCenter.style.borderColor = '#48bb78';
+                boxCenter.style.backgroundColor = '#f0fff4';
+            } else {
+                boxCenter.style.borderColor = '#f56565';
+                allCorrect = false;
+            }
+
+            // Check Bottom (Ausland)
+            if (bottomVal === 'abroad') {
+                boxBottom.style.borderColor = '#48bb78';
+                boxBottom.style.backgroundColor = '#f0fff4';
+            } else {
+                boxBottom.style.borderColor = '#f56565';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                feedback.innerHTML = '<span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-2"></i>Perfekt! Alle Sektoren sind korrekt zugeordnet.</span>';
+            } else {
+                feedback.innerHTML = '<span class="text-red-500 font-bold"><i class="fas fa-times-circle mr-2"></i>Einige Zuordnungen stimmen noch nicht (rot markiert).</span>';
+            }
+        }
+
+        function checkChain(chainId) {
+            const currentOrder = getCurrentOrder(chainId);
+            const correctOrder = chains[chainId];
+            let isCorrect = true;
+
+            for(let i=0; i<currentOrder.length; i++) {
+                if(currentOrder[i].id !== correctOrder[i].id) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            const feedbackEl = document.getElementById(`feedback-chain-${chainId}`);
+            if (isCorrect) {
+                feedbackEl.innerHTML = '<span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-2"></i>Die Reihenfolge ist absolut korrekt!</span>';
+                feedbackEl.className = "feedback-msg mt-3 p-3 bg-green-100 rounded border border-green-300 text-center";
+            } else {
+                feedbackEl.innerHTML = '<span class="text-red-600 font-bold"><i class="fas fa-random mr-2"></i>Die Reihenfolge stimmt noch nicht ganz.</span>';
+                feedbackEl.className = "feedback-msg mt-3 p-3 bg-red-100 rounded border border-red-300 text-center";
+            }
+        }
+
 
         // --- Logik Funktionen ---
         function moveItem(chainId, index, direction) {
@@ -344,13 +446,16 @@
         function getCurrentOrder(chainId) {
             const stored = localStorage.getItem(`chain_order_${chainId}`);
             if (stored) return JSON.parse(stored);
-            return [...chains[chainId]]; // Fallback (sollte nicht passieren nach Init)
+            return [...chains[chainId]]; // Fallback
         }
 
         function resetChain(chainId) {
             const shuffled = shuffle([...chains[chainId]]);
             localStorage.setItem(`chain_order_${chainId}`, JSON.stringify(shuffled));
             renderChain(chainId, shuffled);
+            // Reset feedback
+            document.getElementById(`feedback-chain-${chainId}`).innerHTML = '';
+            document.getElementById(`feedback-chain-${chainId}`).className = 'feedback-msg';
         }
 
         // --- Allgemeine Speicherfunktion ---
