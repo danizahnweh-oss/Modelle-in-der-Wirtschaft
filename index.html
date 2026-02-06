@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wirtschaftliche Modelle & Wirkungsketten</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Roboto Slab', 'serif'],
+                    },
+                    colors: {
+                        'eco-blue': '#2b6cb0',
+                        'eco-light': '#ebf8ff',
+                        'eco-green': '#48bb78',
+                        'eco-dark': '#1a202c'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f7fafc;
+            color: #2d3748;
+        }
+        .arrow-down {
+            width: 0; 
+            height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #cbd5e0;
+            margin: 0 auto;
+        }
+        /* Kreislaufmodell Styles */
+        .flow-box {
+            border: 2px solid #4a5568;
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+        .flow-line {
+            position: absolute;
+            background-color: #cbd5e0;
+            z-index: 1;
+        }
+        
+        /* Druck-Optimierung */
+        @media print {
+            body { background: white; color: black; }
+            .no-print, header, footer, button { display: none !important; }
+            .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .card { border: 1px solid #ccc !important; box-shadow: none !important; break-inside: avoid; }
+            textarea, input, select {
+                border: 1px solid #999;
+                background: white !important;
+                color: black !important;
+                appearance: none;
+                padding: 5px;
+            }
+            /* Wirkungsketten Pfeile beim Drucken sichtbar machen */
+            .chain-arrow { color: black !important; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-eco-dark text-white p-6 shadow-md no-print">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div>
+                <h2 class="text-xs uppercase tracking-widest text-eco-green font-bold">Wirtschaft & Recht</h2>
+                <h1 class="text-3xl font-serif font-bold">Wirtschaftliche Zusammenhänge & Modelle</h1>
+                <p class="text-sm text-gray-400 mt-1">Vom einfachen Tausch zum offenen Wirtschaftskreislauf</p>
+            </div>
+            <div class="text-right hidden md:block">
+                <div id="save-status" class="text-green-400 text-xs font-bold flex items-center gap-2 justify-end">
+                    <i class="fas fa-check-circle"></i> Fortschritt gespeichert
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto w-full p-4 md:p-8 space-y-12">
+
+        <!-- Sektion 1: Warum Modelle? -->
+        <section class="card bg-white p-6 rounded-lg shadow-md border-t-4 border-eco-blue">
+            <h2 class="text-2xl font-serif font-bold text-eco-dark mb-4">1. Warum wir Modelle brauchen</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center mb-6">
+                <div>
+                    <p class="text-justify mb-4">
+                        Die ökonomische Realität ist unendlich komplex. Millionen von Menschen kaufen, verkaufen, produzieren und sparen täglich. Um diese Zusammenhänge zu verstehen, nutzen Ökonomen <strong>Modelle</strong>.
+                    </p>
+                    <div class="bg-blue-50 p-4 rounded border-l-4 border-blue-500 text-sm italic text-gray-700">
+                        "Ein Modell ist ein vereinfachtes Abbild der Wirklichkeit. Es blendet unwichtige Details aus, um die wesentlichen Zusammenhänge sichtbar zu machen."
+                    </div>
+                </div>
+                <div class="bg-gray-100 p-6 rounded text-center">
+                    <h3 class="font-bold mb-2">Gedankenexperiment: Die Landkarte</h3>
+                    <p class="text-xs text-gray-500 mb-4">Stellen Sie sich vor, Sie nutzen eine Landkarte im Maßstab 1:1.</p>
+                    <div class="flex justify-center gap-4 text-4xl mb-4">
+                        <i class="fas fa-map-marked-alt text-eco-blue"></i>
+                        <i class="fas fa-not-equal text-gray-400"></i>
+                        <i class="fas fa-globe-europe text-green-600"></i>
+                    </div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Warum wäre eine Karte, die alle Details der Realität enthält, nutzlos?</label>
+                    <textarea id="model_analogy" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-eco-blue outline-none text-sm" rows="3" placeholder="Ihre Erklärung..."></textarea>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h3 class="font-bold text-gray-800 mb-2">Die Ceteris-Paribus-Klausel</h3>
+                <p class="text-sm text-gray-600 mb-2">In Modellen ändern wir oft nur <strong>eine Variable</strong> (z.B. den Preis) und nehmen an, dass alle anderen Einflussfaktoren (Einkommen, Wetter, Modetrends) gleich bleiben.</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <input type="checkbox" id="check_cp" class="w-5 h-5 text-eco-blue rounded focus:ring-eco-blue">
+                    <label for="check_cp" class="text-sm font-bold text-gray-700 select-none cursor-pointer">Ich habe verstanden: Modelle sind Abstraktionen, keine 1:1 Kopien.</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sektion 2: Der offene Wirtschaftskreislauf -->
+        <section class="card bg-white p-6 rounded-lg shadow-md border-t-4 border-eco-green break-inside-avoid">
+            <h2 class="text-2xl font-serif font-bold text-eco-dark mb-4">2. Der offene Wirtschaftskreislauf</h2>
+            <p class="mb-6 text-sm">
+                Der einfache Kreislauf betrachtet nur Haushalte und Unternehmen. Der "offene" Kreislauf fügt den Staat, Banken (Vermögensänderung) und das Ausland hinzu.
+                <br><strong>Aufgabe:</strong> Ordnen Sie die Sektoren im Diagramm richtig zu.
+            </p>
+
+            <!-- Interaktives Diagramm (CSS Grid Layout) -->
+            <div class="relative bg-gray-50 p-4 md:p-8 rounded-lg border border-gray-200">
+                
+                <!-- Layout Grid -->
+                <div class="grid grid-cols-3 gap-y-12 gap-x-4 text-sm relative z-10">
+                    
+                    <!-- Top: Staat -->
+                    <div class="col-start-2 flex justify-center">
+                        <div class="flow-box w-48 border-blue-500 bg-blue-50">
+                            <select id="sector_top" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
+                                <option value="">(Wähle Sektor)</option>
+                                <option value="bank">Banken / Vermögen</option>
+                                <option value="state">Staat</option>
+                                <option value="abroad">Ausland</option>
+                            </select>
+                            <div class="text-xs font-normal mt-1 text-gray-500">Erhebt Steuern, zahlt Subventionen</div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Row: Haushalt - Bank - Unternehmen -->
+                    <div class="col-span-3 flex justify-between items-center relative">
+                        <!-- Left: Haushalte -->
+                        <div class="flow-box w-40 border-green-500 bg-green-50">
+                            <i class="fas fa-users mb-2 text-xl text-green-600"></i><br>
+                            Private Haushalte
+                        </div>
+
+                        <!-- Center: Banken -->
+                        <div class="flow-box w-32 border-purple-500 bg-purple-50">
+                             <select id="sector_center" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
+                                <option value="">(Wähle Sektor)</option>
+                                <option value="bank">Banken / Kapitalsammelstellen</option>
+                                <option value="state">Staat</option>
+                                <option value="abroad">Ausland</option>
+                            </select>
+                            <div class="text-xs font-normal mt-1 text-gray-500">Verwaltet Ersparnisse, vergibt Kredite</div>
+                        </div>
+
+                        <!-- Right: Unternehmen -->
+                        <div class="flow-box w-40 border-green-500 bg-green-50">
+                            <i class="fas fa-industry mb-2 text-xl text-green-600"></i><br>
+                            Unternehmen
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Ausland -->
+                    <div class="col-start-2 flex justify-center">
+                        <div class="flow-box w-48 border-orange-500 bg-orange-50">
+                             <select id="sector_bottom" class="w-full bg-transparent font-bold text-center outline-none cursor-pointer p-1">
+                                <option value="">(Wähle Sektor)</option>
+                                <option value="bank">Banken / Vermögen</option>
+                                <option value="state">Staat</option>
+                                <option value="abroad">Ausland</option>
+                            </select>
+                            <div class="text-xs font-normal mt-1 text-gray-500">Import & Export</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visuelle Verbindungslinien (Absolut positioniert für simplen Look) -->
+                <!-- Horizontal Main Flow -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-300 transform -translate-y-1/2 z-0"></div>
+                <!-- Vertical connections -->
+                <div class="absolute top-20 left-1/2 w-1 h-64 bg-gray-300 transform -translate-x-1/2 z-0"></div>
+
+            </div>
+
+            <div class="mt-6 bg-yellow-50 p-4 rounded border border-yellow-200">
+                <h3 class="font-bold text-yellow-800 mb-2">Analysefragen:</h3>
+                
+                <label class="block text-sm font-bold text-gray-700 mt-2 mb-1">1. Was fließt von den Haushalten zum Staat und was kommt zurück?</label>
+                <input type="text" id="flow_hh_state" class="w-full p-2 border rounded mb-3 text-sm" placeholder="z.B. Steuern &harr; Transferleistungen">
+                
+                <label class="block text-sm font-bold text-gray-700 mb-1">2. Warum ist das Modell "offen"?</label>
+                <input type="text" id="flow_open_why" class="w-full p-2 border rounded text-sm" placeholder="Weil der Sektor ... einbezogen wird.">
+            </div>
+        </section>
+
+        <!-- Sektion 3: Wirkungsketten (Interaktiv) -->
+        <section class="card bg-white p-6 rounded-lg shadow-md border-t-4 border-indigo-500 break-inside-avoid">
+            <h2 class="text-2xl font-serif font-bold text-eco-dark mb-4">3. Arbeit mit Wirkungsketten</h2>
+            <p class="mb-4">
+                Wirkungsketten helfen uns, logische Konsequenzen ökonomischer Veränderungen vorherzusagen. <br>
+                <strong>Aufgabe:</strong> Bringen Sie die durcheinandergeratenen Schritte in die logisch richtige Reihenfolge.
+            </p>
+
+            <!-- Szenario A -->
+            <div class="mb-8 border border-gray-200 rounded p-4">
+                <h3 class="font-bold text-lg mb-2 text-indigo-700">Szenario A: Die EZB erhöht die Leitzinsen</h3>
+                <div class="grid gap-2" id="chain-container-a">
+                    <!-- Items werden per JS gerendert -->
+                </div>
+                <div class="mt-2 text-right no-print">
+                    <button onclick="resetChain('a')" class="text-xs text-gray-500 hover:text-red-500 underline">Zurücksetzen</button>
+                </div>
+            </div>
+
+            <!-- Szenario B -->
+            <div class="border border-gray-200 rounded p-4">
+                <h3 class="font-bold text-lg mb-2 text-indigo-700">Szenario B: Preiserhöhung bei Benzin (Inflation)</h3>
+                <div class="grid gap-2" id="chain-container-b">
+                     <!-- Items werden per JS gerendert -->
+                </div>
+                <div class="mt-2 text-right no-print">
+                    <button onclick="resetChain('b')" class="text-xs text-gray-500 hover:text-red-500 underline">Zurücksetzen</button>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <label class="block text-sm font-bold text-gray-700 mb-2">Transferaufgabe: Erstellen Sie eine eigene kurze Wirkungskette.</label>
+                <p class="text-xs text-gray-500 mb-1">Startpunkt: Der Staat senkt die Einkommensteuer.</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-gray-200 px-2 py-1 rounded text-sm">Steuersenkung</span>
+                    <i class="fas fa-arrow-right text-gray-400"></i>
+                    <input type="text" id="own_chain_1" class="border-b-2 border-gray-300 focus:border-indigo-500 outline-none w-32 px-1" placeholder="Folge 1">
+                    <i class="fas fa-arrow-right text-gray-400"></i>
+                    <input type="text" id="own_chain_2" class="border-b-2 border-gray-300 focus:border-indigo-500 outline-none w-32 px-1" placeholder="Folge 2">
+                    <i class="fas fa-arrow-right text-gray-400"></i>
+                    <input type="text" id="own_chain_3" class="border-b-2 border-gray-300 focus:border-indigo-500 outline-none w-32 px-1" placeholder="Folge 3">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-eco-dark text-white p-6 mt-auto no-print">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-sm text-gray-400">© 2026 Wirtschaft & Recht Unterrichtsmaterial</p>
+            
+            <button onclick="window.print()" class="group flex items-center gap-2 bg-eco-green text-white px-6 py-3 rounded font-bold hover:bg-white hover:text-eco-green transition-all shadow-lg border border-transparent hover:border-eco-green">
+                <i class="fas fa-file-pdf text-lg"></i>
+                <span>Als PDF speichern / Drucken</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // --- Datenstrukturen für Wirkungsketten ---
+        const chains = {
+            a: [
+                { id: 'a1', text: 'EZB erhöht den Leitzins' },
+                { id: 'a2', text: 'Kredite für Geschäftsbanken werden teurer' },
+                { id: 'a3', text: 'Zinsen für Unternehmen und Haushalte steigen' },
+                { id: 'a4', text: 'Unternehmen investieren weniger (Kredit zu teuer)' },
+                { id: 'a5', text: 'Wirtschaftswachstum verlangsamt sich' }
+            ],
+            b: [
+                { id: 'b1', text: 'Benzinpreise steigen stark an' },
+                { id: 'b2', text: 'Transportkosten für Waren erhöhen sich' },
+                { id: 'b3', text: 'Unternehmen erhöhen Verkaufspreise für Produkte' },
+                { id: 'b4', text: 'Kaufkraft der Haushalte sinkt (Geld ist weniger wert)' },
+                { id: 'b5', text: 'Konsumnachfrage geht zurück' }
+            ]
+        };
+
+        // Shuffle Funktion für den Start
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- Render Funktion ---
+        function renderChain(chainId, items) {
+            const container = document.getElementById(`chain-container-${chainId}`);
+            container.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center gap-3 bg-indigo-50 p-3 rounded border border-indigo-100 transition-all hover:bg-indigo-100';
+                el.innerHTML = `
+                    <div class="flex flex-col gap-1 no-print">
+                        <button onclick="moveItem('${chainId}', ${index}, -1)" class="text-gray-400 hover:text-indigo-600 ${index === 0 ? 'opacity-0 cursor-default' : ''}"><i class="fas fa-chevron-up"></i></button>
+                        <button onclick="moveItem('${chainId}', ${index}, 1)" class="text-gray-400 hover:text-indigo-600 ${index === items.length - 1 ? 'opacity-0 cursor-default' : ''}"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                    <div class="font-bold text-indigo-300 w-8 text-center chain-number">${index + 1}.</div>
+                    <div class="flex-grow font-medium">${item.text}</div>
+                    <i class="fas fa-arrow-down text-gray-300 ${index === items.length - 1 ? 'hidden' : ''} chain-arrow"></i>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // --- Logik Funktionen ---
+        function moveItem(chainId, index, direction) {
+            const newIndex = index + direction;
+            const currentOrder = getCurrentOrder(chainId);
+            
+            // Swap
+            [currentOrder[index], currentOrder[newIndex]] = [currentOrder[newIndex], currentOrder[index]];
+            
+            // Save & Render
+            localStorage.setItem(`chain_order_${chainId}`, JSON.stringify(currentOrder));
+            renderChain(chainId, currentOrder);
+        }
+
+        function getCurrentOrder(chainId) {
+            const stored = localStorage.getItem(`chain_order_${chainId}`);
+            if (stored) return JSON.parse(stored);
+            return [...chains[chainId]]; // Fallback (sollte nicht passieren nach Init)
+        }
+
+        function resetChain(chainId) {
+            const shuffled = shuffle([...chains[chainId]]);
+            localStorage.setItem(`chain_order_${chainId}`, JSON.stringify(shuffled));
+            renderChain(chainId, shuffled);
+        }
+
+        // --- Allgemeine Speicherfunktion ---
+        function saveData(e) {
+            const id = e.target.id;
+            const type = e.target.type;
+            const val = type === 'checkbox' ? e.target.checked : e.target.value;
+            localStorage.setItem(id, val);
+            
+            // UI Feedback
+            const status = document.getElementById('save-status');
+            status.style.opacity = '0.5';
+            setTimeout(() => status.style.opacity = '1', 200);
+        }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Inputs wiederherstellen
+            const inputIds = ['model_analogy', 'check_cp', 'sector_top', 'sector_center', 'sector_bottom', 'flow_hh_state', 'flow_open_why', 'own_chain_1', 'own_chain_2', 'own_chain_3'];
+            
+            inputIds.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    const stored = localStorage.getItem(id);
+                    if (stored !== null) {
+                        if(el.type === 'checkbox') el.checked = (stored === 'true');
+                        else el.value = stored;
+                    }
+                    el.addEventListener('input', saveData);
+                    if(el.tagName === 'SELECT') el.addEventListener('change', saveData);
+                }
+            });
+
+            // Wirkungsketten initialisieren
+            ['a', 'b'].forEach(id => {
+                const stored = localStorage.getItem(`chain_order_${id}`);
+                if (stored) {
+                    renderChain(id, JSON.parse(stored));
+                } else {
+                    // Beim ersten Mal mischen
+                    resetChain(id);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
